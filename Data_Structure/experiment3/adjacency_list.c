@@ -109,7 +109,6 @@ void DFSTraverse(ALGraph *G,int v){
             DFS(G,v,visited);       //对该连通分量DFS
         }
     }
-    
 }
 
 //BFS遍历
@@ -288,6 +287,93 @@ void Kruskal(ALGraph *G){
     printf("总权值为%d",sum);
 }
 
+//Dijkstra遍历
+void Dijkstra(ALGraph *G,VType v0){
+    //跟邻接矩阵一样只是初始化不一样 需要三个辅助数组
+    int Path[7];
+    int S[7]={0};
+    int dist[7];
+    int v=Locate(G,v0);
+    //初始化
+    for (int i = 0; i < G->vexnum; i++)
+    {
+        dist[i] = MaxINT;
+        Path[i]=-1;
+    }
+    ArcNode *node = G->adjlist[v].first;
+    while (node!=NULL)
+    {
+        dist[node->adjvex]=node->weigth;
+        Path[node->adjvex]=v;
+        node=node->next;
+    }
+    //将源点放入集合
+    Path[v]=-1;
+    dist[v]=0;
+    S[v]=1;
+    //还要找n-1个点
+    for (int i = 1; i < G->vexnum; i++)
+    {
+        //找最小值
+        int min=MaxINT;
+        int min_point=-1;
+        for (int j = 0; j < G->vexnum; j++)
+        {
+            if (S[j]==0&&dist[j]<min)
+            {
+                min=dist[j];
+                min_point=j;
+            }
+        }
+        if(min_point == -1) break;
+        // 找到之后纳入集合
+        S[min_point]=1;
+        //更新数组
+        ArcNode *node=G->adjlist[min_point].first;
+        while (node!=NULL)
+        {
+            if (S[node->adjvex]==0&&dist[min_point] + (node->weigth) < dist[node->adjvex])
+            {
+                dist[node->adjvex] = dist[min_point] + (node->weigth);
+                Path[node->adjvex] = min_point;
+            }
+            node=node->next;
+        }
+    }
+    //用栈来遍历
+    for (int i = 0; i < G->vexnum; i++)
+    {
+        if (i == v)
+            continue;
+        if (dist[i] == MaxINT)
+        {
+            printf("%d -> %d 不可达\n", v0, G->adjlist[i].data);
+            continue;
+        }
+        printf("%d 到 %d 的最短距离=%d 路径 ", v0, G->adjlist[i].data, dist[i]);
+        int k =i;
+        int stack[7];
+        int point=0;
+        //先压入终点
+        stack[point++]=k;
+        while (Path[k]!=-1)
+        {
+            k=Path[k];
+            stack[point++]=k;
+        }
+        //开始反向遍历
+        for (int j = point-1; j >=0 ; j--)
+        {
+            printf("%d",stack[j]);
+            if (j!=0)
+            {
+                printf("->");
+            }
+        }
+        printf("\n");
+    }
+}
+
 int main()
 {
     ALGraph *G=CreateALGraph();
@@ -301,5 +387,7 @@ int main()
     Prim(G,0);
     printf("\nKruskal算法生成最小生成树\n");
     Kruskal(G);
+    printf("\nDijkstra找最短路径\n");
+    Dijkstra(G, 0);
     return 0;
 }

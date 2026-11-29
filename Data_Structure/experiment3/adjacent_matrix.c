@@ -253,7 +253,7 @@ void Kruskal(AMGraph *G){
     } 
     //n-1条边
     for (int i = 1; i < G->vexnum; i++)
-    {
+    {   
         //开始找最小权
         int min=MaxINT;
         int min_point=-1;
@@ -272,9 +272,164 @@ void Kruskal(AMGraph *G){
         sum += min;
         printf("选中边 (%d , %d) 权值：%d\n", edge[min_point].Head, edge[min_point].Tail, min);
     }
-    printf("总权值为%d\n",sum);
+    printf("总权值为%d",sum);
 }
 
+//Dijkstra算法遍历
+void Dijkstra(AMGraph *G,VType v0){
+    //需要3个辅助数组  path 记录前驱节点，方便后续遍历  dist 记录最短距离  s  记录是否找到最短路径
+    int Path[7];
+    int S[7];
+    int dist[7];
+    int v=Locate(G,v0);
+    //对数组做初始化
+    for (int i = 0; i < G->vexnum; i++)
+    {
+        S[i]=0; //都未纳入
+        dist[i] = G->arcs[v][i]; // 将初始距离写入
+        if (dist[i]!=MaxINT)
+        {
+            Path[i] = v; // 有边则有前驱
+        }else{
+            Path[i]=-1;
+        }
+    }
+    S[v]=1; //将顶点纳入
+    dist[v]=0;
+    Path[v]=-1;
+    //开始选点  还有n-1个点未选
+    for (int i = 1; i < G->vexnum; i++)
+    {
+        //找距离不为零但是dist最小的
+        int min=MaxINT;
+        int min_point=-1;
+        for (int j = 0; j < G->vexnum; j++)
+        {
+            if (S[j]==0&&dist[j]<min)
+            {
+                min = dist[j];
+                min_point=j;
+            }
+        }
+        if(min_point == -1) break; //剩下点全部不可达，直接退出循环
+        //找到后将点纳入集合，更新各数组
+        S[min_point]=1;
+        //松弛
+        for (int k = 0; k < G->vexnum; k++)
+        {
+            //更新不在集合且dist会更小的点
+            if (S[k]==0&&G->arcs[min_point][k]!=MaxINT)
+            {
+                //经过该点过另一点的距离比原来的距离要短
+                if (G->arcs[min_point][k]+min<dist[k])
+                {
+                    dist[k]=G->arcs[min_point][k]+min;
+                    Path[k]=min_point;  
+                }
+            }
+        }
+    }
+    //查找完毕，输出结果
+    for (int i = 0; i < G->vexnum; i++)
+    {
+        if(i == v) continue;   // 跳过起点到自己
+        //不可达直接打印
+        if (dist[i] == MaxINT)
+        {
+            printf("%d -> %d 不可达\n", G->vexs[v], G->vexs[i]);
+            continue;
+        }
+        printf("%d 到 %d 的最短距离=%d 路径 ", v0, G->vexs[i],dist[i]);
+        //用栈来存数据后面打印
+        int k=i;
+        int stack[7];
+        int p=0;
+        stack[p++] = k; // 先把终点i压进去
+        while (Path[k]!=-1)
+        {
+            k = Path[k];
+            stack[p++]=k;
+        }
+        for (int j = p-1; j >= 0; j--)
+        {
+            printf("%d",G->vexs[stack[j]]);
+            if (j!=0)
+            {
+                printf("->");
+            }
+        }
+        printf("\n");
+    }    
+}
+
+// Floyd算法遍历
+// 递归遍历Floyd
+void PrintFloyd(int Path[7][7], int begin, int end)
+{
+    // 找到头就打印
+    if (Path[begin][end] == -1)
+    {
+        if (begin == end)
+        {
+            printf("%d", end);
+        }
+        else
+        {
+            printf("不可达\n");
+        }
+        return;
+    }
+    // 还没有就继续递归
+    PrintFloyd(Path, begin, Path[begin][end]);
+    printf("->%d",end);
+}
+
+void Floyd(AMGraph *G,int D[7][7],int Path[7][7]){
+    //用到两个辅助数组  D[i][j] i到j的最短距离  Path[i][j] i到j最短距离的前驱
+    //初始化两个辅助数组
+    for (int i = 0; i < G->vexnum; i++)
+    {
+        for (int j = 0; j < G->vexnum; j++)
+        {
+            D[i][j]=G->arcs[i][j];      //建图时对角线已经是0
+            if (G->arcs[i][j]!=MaxINT)
+            {
+                Path[i][j]=i;
+            }else{
+                Path[i][j]=-1;
+            }
+        }
+        Path[i][i]=-1;
+    }
+    //初始化完成后 做三次循环，分别找i过k到j的min
+    for (int k = 0; k < G->vexnum; k++)
+    {
+        for (int i = 0; i < G->vexnum; i++)
+        {
+            for (int j = 0; j < G->vexnum; j++)
+            {
+                //核心公式 D[i][j]=min(D[i][j],D[i][k]+D[k][j])
+                if (D[i][k]!=MaxINT&&D[k][j]!=MaxINT&&D[i][j]>D[i][k]+D[k][j])
+                {
+                    //过k到j的长度比原来的小则更新
+                    D[i][j]=D[i][k]+D[k][j];
+                    Path[i][j]=Path[k][j];
+                }
+            }
+        }
+    }
+    //更新完开始遍历
+    for (int i = 0; i < G->vexnum; i++)
+    {
+        for (int j = 0; j < G->vexnum; j++)
+        {
+            if (i == j) continue;
+            printf("v%d -> v%d 最短长度：%d ，路径：", i, j, D[i][j]);
+            PrintFloyd(Path,i,j);
+            printf("\n");
+        }
+    }
+}
 int main()
 {
     AMGraph *G=CreateAMGraph();
@@ -290,5 +445,11 @@ int main()
     Prim(G,0);
     printf("\nKruskal生成最小生成树\n");
     Kruskal(G);
+    printf("\nDijkstra找最短路径\n");
+    Dijkstra(G,0);
+    printf("\nFloyd算法找多源最短路径\n");
+    int D[7][7];
+    int Path[7][7];
+    Floyd(G,D,Path);
     return 0;
 }
