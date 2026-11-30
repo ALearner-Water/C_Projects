@@ -137,6 +137,21 @@ int Locate(AMGraph *G, VType v)
     return -1;
 }
 
+// 递归打印
+void PrintPath(int Path[], int begin, int end)
+{
+    if (Path[end] == -1)
+    {
+        if (begin == end)
+            printf("%d", end);
+        else
+            printf("不可达");
+        return;
+    }
+    PrintPath(Path, begin, Path[end]);
+    printf("->%d", end);
+}
+
 // Dijkstra算法遍历
 void Dijkstra(AMGraph *G, VType v0)
 {
@@ -198,72 +213,73 @@ void Dijkstra(AMGraph *G, VType v0)
     // 查找完毕，输出结果
     for (int i = 0; i < G->vexnum; i++)
     {
+        // 使用递归函数进行打印
         if (i == v)
-            continue; // 跳过起点到自己
-        // 不可达直接打印
-        if (dist[i] == MaxINT)
+            continue;
+        printf("%d -> %d 边数 %d 路径：", v, i, dist[i]);
+        if (dist[i] == -1)
         {
-            printf("%d -> %d 不可达\n", G->vexs[v], G->vexs[i]);
+            printf("不可达\n");
             continue;
         }
-        printf("%d 到 %d 的最短距离=%d 路径 ", v0, G->vexs[i], dist[i]);
-        // 用栈来存数据后面打印
-        int k = i;
-        int stack[7];
-        int p = 0;
-        stack[p++] = k; // 先把终点i压进去
-        while (Path[k] != -1)
-        {
-            k = Path[k];
-            stack[p++] = k;
-        }
-        for (int j = p - 1; j >= 0; j--)
-        {
-            printf("%d", G->vexs[stack[j]]);
-            if (j != 0)
-            {
-                printf("->");
-            }
-        }
+        PrintPath(Path, v, i);
         printf("\n");
     }
 }
+
 // 使用BFS来找无权图的单源最短路径
 void BFS_ShortPath(AMGraph *G, VType v0){
-    //也是需要两个辅助数组在记录相应信息
+    //也是需要3个辅助数组在记录相应信息
     int v=Locate(G,v0);
     int dist[7];
     int Path[7];
+    int visited[7];
     //对数组做初始化
     for (int i = 0; i < G->vexnum; i++)
     {
-        if (G->arcs[v][i]!=MaxINT)
-        {
-            dist[i]=1;
-            Path[i]=v;
-        }
+        dist[i]=-1;
+        Path[i]=-1;
+        visited[i]=0;
     }
+    //放入节点  用队
     dist[v]=0;
     Path[v]=-1;
-    //使用队列进行BFS
+    visited[v]=1;
     int queue[7];
-    int head=0;
+    int front=0;
     int rear=0;
     queue[rear++]=v;
-    while (head==rear)
+    while (front!=rear)
     {
-        int point=queue[head++];
-        for (int j = 0; j < G->vexnum; j++)
+        //开始出队入队找邻接点然后更新距离和path
+        int dequeue=queue[front++];
+        for (int i = 0; i < G->vexnum; i++)
         {
-            //将邻接点入队
-            if (G->arcs[point][i] != MaxINT && G->arcs[point][i] != 0)
+            if (visited[i]!=1&&G->arcs[dequeue][i]!=MaxINT)
             {
-                
+                //符合条件入队然后更新距离和path
                 queue[rear++]=i;
+                dist[i]=dist[dequeue]+1;
+                Path[i]=dequeue;
+                visited[i]=1;
             }
-        }  
+        }
     }
-    
+    //开始遍历
+    for (int i = 0; i < G->vexnum; i++)
+    {
+        //使用递归函数进行打印
+        if (i == v)
+            continue;
+        printf("%d -> %d 边数 %d 路径：", v, i, dist[i]);
+        if (dist[i] == -1)
+        {
+            printf("不可达\n");
+            continue;
+        }
+        PrintPath(Path, v, i);
+        printf("\n");
+    }
 }
 
 int main()
@@ -276,5 +292,7 @@ int main()
     BFS(G, 0, visited_BFS);
     printf("\nDijkstra找无权图最短路径\n");
     Dijkstra(G, 0);
+    printf("\nBFS无权图找单源最短路径\n");
+    BFS_ShortPath(G,0);
     return 0;
 }

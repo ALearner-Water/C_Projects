@@ -126,6 +126,19 @@ int Locate(ALGraph *G, VType v0)
     }
     return -1;
 }
+// 递归打印
+void PrintPath(int Path[], int begin, int end){
+    if (Path[end]==-1)
+    {
+        if (end==begin)
+        {
+            printf("%d",begin);
+        }
+        return;
+    }
+    PrintPath(Path,begin,Path[end]);
+    printf("->%d",end);
+}
 
 // Dijkstra遍历
 void Dijkstra(ALGraph *G, VType v0)
@@ -182,41 +195,79 @@ void Dijkstra(ALGraph *G, VType v0)
             node = node->next;
         }
     }
-    // 用栈来遍历
+    // 查找完毕，输出结果
     for (int i = 0; i < G->vexnum; i++)
     {
+        // 使用递归函数进行打印
         if (i == v)
             continue;
-        if (dist[i] == MaxINT)
+        printf("%d -> %d 边数 %d 路径：", v, i, dist[i]);
+        if (dist[i] == -1)
         {
-            printf("%d -> %d 不可达\n", v0, G->adjlist[i].data);
+            printf("不可达\n");
             continue;
         }
-        printf("%d 到 %d 的最短距离=%d 路径 ", v0, G->adjlist[i].data, dist[i]);
-        int k = i;
-        int stack[7];
-        int point = 0;
-        // 先压入终点
-        stack[point++] = k;
-        while (Path[k] != -1)
-        {
-            k = Path[k];
-            stack[point++] = k;
-        }
-        // 开始反向遍历
-        for (int j = point - 1; j >= 0; j--)
-        {
-            printf("%d", stack[j]);
-            if (j != 0)
-            {
-                printf("->");
-            }
-        }
+        PrintPath(Path, v, i);
         printf("\n");
     }
 }
 
 //使用BFS来找无权图的单源最短路径
+void BFS_ShortPath(ALGraph *G, VType v0){
+    //跟邻接矩阵一样的写法
+    int visited[7];
+    int dist[7];
+    int Path[7];
+    //初始化
+    for (int i = 0; i < G->vexnum; i++)
+    {
+        dist[i]=-1;
+        Path[i]=-1;
+        visited[i]=0;
+    }
+    //将顶点放入
+    int v=Locate(G,v0);
+    dist[v]=0;
+    Path[v]=-1;
+    visited[v]=1;
+    //用队列找 先入队顶点
+    int queue[7];
+    int front=0;
+    int rear = 0;
+    queue[rear++]=v;
+    while (rear!=front)
+    {
+        //出队找邻接点
+        int point=queue[front++];
+        ArcNode *node=G->adjlist[point].first;
+        while (node!=NULL)
+        {
+            //有邻接点 更新
+            if (visited[node->adjvex]!=1)
+            {
+                int adjpoint = node->adjvex;
+                queue[rear++] = adjpoint;
+                visited[adjpoint] = 1;
+                dist[adjpoint]=dist[point]+1;
+                Path[adjpoint]=point;
+            }
+            node=node->next;
+        }
+    }
+    //打印路径
+    for (int i = 0; i < G->vexnum; i++)
+    {
+        if (i==v) continue;
+        printf("%d -> %d 边数 %d 路径：", v, i, dist[i]);
+        if (dist[i] == -1)
+        {
+            printf("不可达\n");
+            continue;
+        }
+        PrintPath(Path, v, i);
+        printf("\n");
+    }
+}
 
 int main()
 {
@@ -225,5 +276,7 @@ int main()
     Traverse(G);
     printf("\nDijkstra找最短路径\n");
     Dijkstra(G, 0);
+    printf("\nBFS无权图找单源最短路径\n");
+    BFS_ShortPath(G, 0);
     return 0;
 }
