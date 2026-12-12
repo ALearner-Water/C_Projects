@@ -3,6 +3,83 @@
 #define MaxINT 0x3f3f3f3f // 无穷远
 typedef int VType;  //顶点数据类型
 
+// 队列
+typedef struct Node
+{
+    VType data;
+    struct Node *next;
+} Node;
+
+typedef struct queue
+{
+    Node *front;
+    Node *rear;
+} queue;
+
+// 初始化
+queue *QueueInit()
+{
+    queue *Q = (queue *)malloc(sizeof(queue));
+    Node *node = (Node *)malloc(sizeof(Node));
+    node->next = NULL;
+    Q->front = Q->rear = node;
+    return Q;
+}
+// 入队
+void InQueue(queue *Q, VType e)
+{
+    Node *node = (Node *)malloc(sizeof(Node));
+    node->data = e;
+    node->next = NULL;
+    Q->rear->next = node;
+    Q->rear = node;
+}
+// 出队
+VType DeQueue(queue *Q)
+{
+    Node *node = Q->front->next;
+    VType v = node->data;
+    Q->front->next = node->next;
+    if (Q->rear == node)
+    {
+        Q->rear = Q->front;
+    }
+    free(node);
+    return v;
+}
+
+// 栈
+typedef struct stack
+{
+    VType data;
+    struct stack *next;
+} node, *stack;
+
+// 初始化
+stack StackInit()
+{
+    stack S = (node *)malloc(sizeof(node));
+    S->next = NULL;
+    return S;
+}
+// 入栈
+void Push(stack S, VType e)
+{
+    node *q = (node *)malloc(sizeof(node));
+    q->data = e;
+    q->next = S->next;
+    S->next = q;
+}
+// 出栈
+VType Pop(stack S)
+{
+    node *q = S->next;
+    VType v = q->data;
+    S->next = q->next;
+    free(q);
+    return v;
+}
+
 //邻接矩阵
 typedef struct AMGraph
 {
@@ -30,7 +107,6 @@ AMGraph* CreateAMGraph(){
         {
             G->arcs[i][j] = MaxINT;
         }
-        G->arcs[i][i] = 0;
     }
     // 填入边
     G->arcs[0][1] = 28;
@@ -113,27 +189,24 @@ void DFSTraverse(AMGraph *G,int v){
 //BFS遍历
 void BFS(AMGraph* G,int v,int visited[]){
     //用队列装邻接点
-    int queue[100]={0};
-    int front=0;
-    int rear=0;
     printf("%d ",G->vexs[v]);
     visited[v]=1;
-    queue[rear++]=v;
+    queue *Q=QueueInit();
+    InQueue(Q,v);
     //队不为空就还有点
-    while (front!=rear)
+    while (Q->front!=Q->rear)
     {
-        int cur=queue[front++]; //出队找邻接点
+        int cur=DeQueue(Q); //出队找邻接点
         for (int i = 0; i < G->vexnum; i++)
         {
             if (G->arcs[cur][i]!=MaxINT&&visited[i]!=1)
             {
                 printf("%d ",G->vexs[i]);   //输出
                 visited[i]=1;
-                queue[rear++]=i;   //入队
+                InQueue(Q,i);   //入队
             }
         }
     }
-    
 }
 //BFS通用遍历
 void BFSTraverse(AMGraph* G){
@@ -200,6 +273,7 @@ void Prim(AMGraph *G,VType v0){
         {
             if (closedge[w].lowcast != 0)
             {
+                //找到比离集合更近的权
                 if (closedge[w].lowcast > G->arcs[min_point][w])
                 {
                     closedge[w].lowcast=G->arcs[min_point][w];
@@ -342,17 +416,18 @@ void Dijkstra(AMGraph *G,VType v0){
         printf("%d 到 %d 的最短距离=%d 路径 ", v0, G->vexs[i],dist[i]);
         //用栈来存数据后面打印
         int k=i;
-        int stack[7];
-        int p=0;
-        stack[p++] = k; // 先把终点i压进去
+        stack S=StackInit();
+        Push(S,k); // 先把终点i压进去
+        int cnt=1;
         while (Path[k]!=-1)
         {
             k = Path[k];
-            stack[p++]=k;
+            Push(S,k);
+            cnt++;
         }
-        for (int j = p-1; j >= 0; j--)
+        for (int j = cnt-1; j >= 0; j--)
         {
-            printf("%d",G->vexs[stack[j]]);
+            printf("%d",G->vexs[Pop(S)]);
             if (j!=0)
             {
                 printf("->");
@@ -371,7 +446,7 @@ void PrintFloyd(int Path[7][7], int begin, int end)
     {
         if (begin == end)
         {
-            printf("%d", end);
+            printf("%d", begin);
         }
         else
         {
@@ -391,7 +466,13 @@ void Floyd(AMGraph *G,int D[7][7],int Path[7][7]){
     {
         for (int j = 0; j < G->vexnum; j++)
         {
-            D[i][j]=G->arcs[i][j];      //建图时对角线已经是0
+            if (i==j)
+            {
+                D[i][j]=0;
+            }
+            else{
+            D[i][j]=G->arcs[i][j];   
+            }   
             if (G->arcs[i][j]!=MaxINT)
             {
                 Path[i][j]=i;
@@ -435,19 +516,19 @@ int main()
     AMGraph *G=CreateAMGraph();
     printf("输出邻接矩阵\n");
     Traverse(G);
-    printf("\nDFS遍历\n");
+    printf("\n邻接矩阵 DFS遍历\n");
     int visited_DFS[7]={0};
     DFS(G,0,visited_DFS);
-    printf("\nBFS遍历\n");
+    printf("\n邻接矩阵 BFS遍历\n");
     int visited_BFS[7]={0};
     BFS(G,0,visited_BFS);
-    printf("\nPrim生成最小生成树\n");
+    printf("\n邻接矩阵 Prim生成最小生成树\n");
     Prim(G,0);
-    printf("\nKruskal生成最小生成树\n");
+    printf("\n邻接矩阵 Kruskal生成最小生成树\n");
     Kruskal(G);
-    printf("\nDijkstra找最短路径\n");
+    printf("\n邻接矩阵 Dijkstra找最短路径\n");
     Dijkstra(G,0);
-    printf("\nFloyd算法找多源最短路径\n");
+    printf("\n邻接矩阵 Floyd算法找多源最短路径\n");
     int D[7][7];
     int Path[7][7];
     Floyd(G,D,Path);

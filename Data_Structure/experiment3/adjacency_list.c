@@ -2,6 +2,78 @@
 #include <stdlib.h>
 typedef int VType; // 顶点数据类型
 #define MaxINT 0x3f3f3f3f // 无穷远
+
+//队列
+typedef struct Node
+{
+    VType data;
+    struct Node *next;
+}Node;
+
+typedef struct queue
+{
+    Node *front;
+    Node *rear;
+}queue;
+
+//初始化
+queue *QueueInit(){
+    queue *Q=(queue*)malloc(sizeof(queue));
+    Node *node=(Node*)malloc(sizeof(Node));
+    node->next=NULL;
+    Q->front=Q->rear=node;
+    return Q;
+}
+//入队
+void InQueue(queue *Q,VType e){
+    Node *node=(Node*)malloc(sizeof(Node));
+    node->data=e;
+    node->next=NULL;
+    Q->rear->next=node;
+    Q->rear=node;
+}
+//出队
+VType DeQueue(queue *Q){
+    Node *node=Q->front->next;
+    VType v=node->data;
+    Q->front->next=node->next;
+    if (Q->rear == node)
+    {
+        Q->rear = Q->front;
+    }
+    free(node);
+    return v;
+}
+
+//栈
+typedef struct stack
+{
+    VType data;
+    struct stack *next;
+}node,*stack;
+
+//初始化
+stack StackInit(){
+    stack S=(node*)malloc(sizeof(node));
+    S->next=NULL;
+    return S;
+}
+//入栈
+void Push(stack S,VType e){
+    node *q=(node*)malloc(sizeof(node));
+    q->data=e;
+    q->next=S->next;
+    S->next=q;
+}
+//出栈
+VType Pop(stack S){
+    node *q=S->next;
+    VType v=q->data;
+    S->next=q->next;
+    free(q);
+    return v;
+}
+
 // 邻接表
 // 边节点
 typedef struct ArcNode
@@ -114,18 +186,16 @@ void DFSTraverse(ALGraph *G,int v){
 //BFS遍历
 void BFS(ALGraph *G,int v,int visited[]){
     //构建队列来处理邻接点
-    int queue[100]={0};
-    int front=0;
-    int rear=0; //头尾指针
+    queue *Q=QueueInit();
     //打印头顶点并入队
     printf("%d ",G->adjlist[v].data);
     visited[v]=1;
-    queue[rear++]=v;
+    InQueue(Q,v);
     //队非空就还有顶点没遍历
-    while (front!=rear)
+    while (Q->front!=Q->rear)
     {
         //出队然后找邻接点将邻接点入队
-        int cur=queue[front++];
+        VType cur=DeQueue(Q);
         ArcNode *p=G->adjlist[cur].first;   //拿到表头
         while (p!=NULL)
         {
@@ -133,7 +203,7 @@ void BFS(ALGraph *G,int v,int visited[]){
             {
                 printf("%d ",G->adjlist[p->adjvex].data);
                 visited[p->adjvex]=1;
-                queue[rear++]=p->adjvex;
+                InQueue(Q,p->adjvex);
             }
             p=p->next;
         }      
@@ -352,19 +422,20 @@ void Dijkstra(ALGraph *G,VType v0){
         }
         printf("%d 到 %d 的最短距离=%d 路径 ", v0, G->adjlist[i].data, dist[i]);
         int k =i;
-        int stack[7];
-        int point=0;
+        stack S=StackInit();
         //先压入终点
-        stack[point++]=k;
+        Push(S,k);
+        int cnt=1;
         while (Path[k]!=-1)
         {
             k=Path[k];
-            stack[point++]=k;
+            Push(S,k);
+            cnt++;
         }
         //开始反向遍历
-        for (int j = point-1; j >=0 ; j--)
+        for (int j = cnt-1; j >=0 ; j--)
         {
-            printf("%d",stack[j]);
+            printf("%d",Pop(S));
             if (j!=0)
             {
                 printf("->");
@@ -379,15 +450,15 @@ int main()
     ALGraph *G=CreateALGraph();
     printf("输出邻接表\n");
     Traverse(G);
-    printf("\nDFS遍历\n");
+    printf("\n邻接表 DFS遍历\n");
     DFSTraverse(G,0);
-    printf("\nBFS遍历\n");
+    printf("\n邻接表 BFS遍历\n");
     BFSTraverse(G);
-    printf("\nPrim算法生成最小生成树\n");
+    printf("\n邻接表 Prim算法生成最小生成树\n");
     Prim(G,0);
-    printf("\nKruskal算法生成最小生成树\n");
+    printf("\n邻接表 Kruskal算法生成最小生成树\n");
     Kruskal(G);
-    printf("\nDijkstra找最短路径\n");
+    printf("\n邻接表 Dijkstra找最短路径\n");
     Dijkstra(G, 0);
     return 0;
 }

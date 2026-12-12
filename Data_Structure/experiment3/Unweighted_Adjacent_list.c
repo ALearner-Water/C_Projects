@@ -2,6 +2,52 @@
 #include <stdlib.h>
 typedef int VType;        // 顶点数据类型
 #define MaxINT 0x3f3f3f3f // 无穷远
+
+// 队列
+typedef struct Node
+{
+    VType data;
+    struct Node *next;
+} Node;
+
+typedef struct queue
+{
+    Node *front;
+    Node *rear;
+} queue;
+
+// 初始化
+queue *QueueInit()
+{
+    queue *Q = (queue *)malloc(sizeof(queue));
+    Node *node = (Node *)malloc(sizeof(Node));
+    node->next = NULL;
+    Q->front = Q->rear = node;
+    return Q;
+}
+// 入队
+void InQueue(queue *Q, VType e)
+{
+    Node *node = (Node *)malloc(sizeof(Node));
+    node->data = e;
+    node->next = NULL;
+    Q->rear->next = node;
+    Q->rear = node;
+}
+// 出队
+VType DeQueue(queue *Q)
+{
+    Node *node = Q->front->next;
+    VType v = node->data;
+    Q->front->next = node->next;
+    if (Q->rear == node)
+    {
+        Q->rear = Q->front;
+    }
+    free(node);
+    return v;
+}
+
 // 邻接表
 // 边节点
 typedef struct ArcNode
@@ -231,22 +277,20 @@ void BFS_ShortPath(ALGraph *G, VType v0){
     Path[v]=-1;
     visited[v]=1;
     //用队列找 先入队顶点
-    int queue[7];
-    int front=0;
-    int rear = 0;
-    queue[rear++]=v;
-    while (rear!=front)
+    queue *Q=QueueInit();
+    InQueue(Q,v);
+    while (Q->front!=Q->rear)
     {
         //出队找邻接点
-        int point=queue[front++];
-        ArcNode *node=G->adjlist[point].first;
+        int point = DeQueue(Q);
+        ArcNode *node = G->adjlist[point].first;
         while (node!=NULL)
         {
             //有邻接点 更新
             if (visited[node->adjvex]!=1)
             {
                 int adjpoint = node->adjvex;
-                queue[rear++] = adjpoint;
+                InQueue(Q,adjpoint);
                 visited[adjpoint] = 1;
                 dist[adjpoint]=dist[point]+1;
                 Path[adjpoint]=point;
@@ -274,9 +318,9 @@ int main()
     ALGraph *G = CreateALGraph();
     printf("输出邻接表\n");
     Traverse(G);
-    printf("\nDijkstra找最短路径\n");
+    printf("\n邻接表 Dijkstra找最短路径\n");
     Dijkstra(G, 0);
-    printf("\nBFS无权图找单源最短路径\n");
+    printf("\n邻接表 BFS无权图找单源最短路径\n");
     BFS_ShortPath(G, 0);
     return 0;
 }

@@ -3,6 +3,51 @@
 #define MaxINT 0x3f3f3f3f // 无穷远
 typedef int VType;        // 顶点数据类型
 
+// 队列
+typedef struct Node
+{
+    VType data;
+    struct Node *next;
+} Node;
+
+typedef struct queue
+{
+    Node *front;
+    Node *rear;
+} queue;
+
+// 初始化
+queue *QueueInit()
+{
+    queue *Q = (queue *)malloc(sizeof(queue));
+    Node *node = (Node *)malloc(sizeof(Node));
+    node->next = NULL;
+    Q->front = Q->rear = node;
+    return Q;
+}
+// 入队
+void InQueue(queue *Q, VType e)
+{
+    Node *node = (Node *)malloc(sizeof(Node));
+    node->data = e;
+    node->next = NULL;
+    Q->rear->next = node;
+    Q->rear = node;
+}
+// 出队
+VType DeQueue(queue *Q)
+{
+    Node *node = Q->front->next;
+    VType v = node->data;
+    Q->front->next = node->next;
+    if (Q->rear == node)
+    {
+        Q->rear = Q->front;
+    }
+    free(node);
+    return v;
+}
+
 // 邻接矩阵
 typedef struct AMGraph
 {
@@ -31,7 +76,6 @@ AMGraph *CreateAMGraph()
         {
             G->arcs[i][j] = MaxINT;
         }
-        G->arcs[i][i] = 0;
     }
     // 填入边
     G->arcs[0][1] = 1;
@@ -90,23 +134,21 @@ void Traverse(AMGraph *G)
 void BFS(AMGraph *G, int v, int visited[])
 {
     // 用队列装邻接点
-    int queue[100] = {0};
-    int front = 0;
-    int rear = 0;
+    queue *Q=QueueInit();
     printf("%d ", G->vexs[v]);
     visited[v] = 1;
-    queue[rear++] = v;
+    InQueue(Q,v);
     // 队不为空就还有点
-    while (front != rear)
+    while (Q->rear!=Q->front)
     {
-        int cur = queue[front++]; // 出队找邻接点
+        int cur = DeQueue(Q); // 出队找邻接点
         for (int i = 0; i < G->vexnum; i++)
         {
             if (G->arcs[cur][i] != MaxINT && visited[i] != 1)
             {
                 printf("%d ", G->vexs[i]); // 输出
                 visited[i] = 1;
-                queue[rear++] = i; // 入队
+                InQueue(Q,i); // 入队
             }
         }
     }
@@ -245,20 +287,18 @@ void BFS_ShortPath(AMGraph *G, VType v0){
     dist[v]=0;
     Path[v]=-1;
     visited[v]=1;
-    int queue[7];
-    int front=0;
-    int rear=0;
-    queue[rear++]=v;
-    while (front!=rear)
+    queue *Q=QueueInit();
+    InQueue(Q,v);
+    while (Q->front!=Q->rear)
     {
         //开始出队入队找邻接点然后更新距离和path
-        int dequeue=queue[front++];
+        int dequeue=DeQueue(Q);
         for (int i = 0; i < G->vexnum; i++)
         {
             if (visited[i]!=1&&G->arcs[dequeue][i]!=MaxINT)
             {
                 //符合条件入队然后更新距离和path
-                queue[rear++]=i;
+                InQueue(Q,i);
                 dist[i]=dist[dequeue]+1;
                 Path[i]=dequeue;
                 visited[i]=1;
@@ -287,12 +327,12 @@ int main()
     AMGraph *G = CreateAMGraph();
     printf("输出邻接矩阵\n");
     Traverse(G);
-    printf("\nBFS遍历\n");
+    printf("\n邻接矩阵 BFS遍历\n");
     int visited_BFS[7] = {0};
     BFS(G, 0, visited_BFS);
-    printf("\nDijkstra找无权图最短路径\n");
+    printf("\n邻接矩阵 Dijkstra找无权图最短路径\n");
     Dijkstra(G, 0);
-    printf("\nBFS无权图找单源最短路径\n");
+    printf("\n邻接矩阵 BFS无权图找单源最短路径\n");
     BFS_ShortPath(G,0);
     return 0;
 }
