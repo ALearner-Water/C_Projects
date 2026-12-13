@@ -40,8 +40,8 @@ void Bubble(int arr[], int n, int *compare, int *move)
             swap=1;
            }
         }
-        printf("冒泡中间结果\n");
-        Traverse(arr, n);
+        // printf("冒泡中间结果\n");
+        // Traverse(arr, n);
         if (swap==0)
         {
             break;
@@ -94,8 +94,8 @@ void CocktailSort(int arr[],int n,int *compare,int *move){
         {
             break;
         }
-        printf("双向冒泡中间结果\n");
-        Traverse(arr, n);
+        // printf("双向冒泡中间结果\n");
+        // Traverse(arr, n);
     }
 }
 
@@ -120,8 +120,8 @@ void Insert_Sort(int arr[], int n, int *compare, int *move)
             }
         }
         arr[j] = temp;
-        printf("直接插入中间结果\n");
-        Traverse(arr, n);
+        // printf("直接插入中间结果\n");
+        // Traverse(arr, n);
     }
 }
 
@@ -152,8 +152,8 @@ void Binary_InsertSort(int arr[], int n, int *compare, int *move){
             (*move)++;
         }
         arr[j]=temp;    //将空位插入
-        printf("折半插入中间结果\n");
-        Traverse(arr, n);
+        // printf("折半插入中间结果\n");
+        // Traverse(arr, n);
     }
     
 }
@@ -186,8 +186,8 @@ void SelectSort(int arr[], int n, int *compare, int *move){
             arr[i]=temp;
             (*move)++;
         }
-        printf("选择排序中间结果\n");
-        Traverse(arr, n);
+        // printf("选择排序中间结果\n");
+        // Traverse(arr, n);
     }
 }
 
@@ -236,8 +236,8 @@ void QuickSort(int arr[], int low, int high, int *compare, int *move,int n){
         // 找到基准值
         int pos = Partition(arr, low, high, compare, move);
         //继续递归左右半边
-        printf("快速排序中间结果\n");
-        Traverse(arr, n);
+        // printf("快速排序中间结果\n");
+        // Traverse(arr, n);
         QuickSort(arr,low,pos-1,compare,move,n);
         QuickSort(arr,pos+1,high,compare,move,n);
     }   
@@ -290,78 +290,134 @@ void MergeSort(int arr[],int low,int high,int n,int *compare,int *move){
         MergeSort(arr,mid+1,high,n,compare,move);
         // 没得折了就合并
         Merge(arr, low, high, compare, move);
-        printf("二路归并排序中间结果\n");
-        Traverse(arr, n);
+        // printf("二路归并排序中间结果\n");
+        // Traverse(arr, n);
     }
 }
 
-int main(){
+//堆排序
+//堆调整
+void HeapIfy(int arr[],int size,int node,int *compare,int *move){
+    //找到节点的左右孩子
+    int max=node;
+    int j=2*node+1; //节点左孩子
+    int k=2*node+2; //节点右孩子
+    //找最大的点，然后再交换    不能动已经是堆的
+    (*compare)++;
+    if (j<size&&arr[j]>arr[max])
+    {
+        max=j;
+    }
+    (*compare)++;
+    if (k<size&&arr[k]>arr[max])
+    {
+        max=k;
+    }
+    if (max!=node)
+    {
+        int temp=arr[max];
+        arr[max]=arr[node];
+        arr[node]=temp;
+        (*move)++;
+        //继续下沉
+        HeapIfy(arr, size, max,compare,move);
+    }
+}
+void HeapSort(int arr[],int n,int *conpare,int *move){
+    //建堆 从最后一个非孩子节点开始找
+    for (int i = n/2-1; i >=0; i--)
+    {
+        HeapIfy(arr,n,i,conpare,move);
+    }
+    //将根节点换到最后然后继续调整
+    for (int j = n - 1; j > 0; j--)
+    {
+        // 堆顶和当前堆最后一个交换
+        int t = arr[0];
+        arr[0] = arr[j];
+        arr[j] = t;
+        // 堆现在只有j个元素，修复堆顶
+        HeapIfy(arr, j, 0,conpare,move);
+    }
+}
+
+int main()
+{
     srand((unsigned)time(NULL));
-    int arr[16]={0};
-    Ran_Num(arr,16);
+    int arr[16] = {0};
+    Ran_Num(arr, 16);
     printf("初始序列\n");
-    Traverse(arr,16);
+    Traverse(arr, 16);
 
-    //冒泡
-    // printf("冒泡排序\n");
-    // int bubble_compare=0;
-    // int bubble_move=0;
-    // int bubble_arr[16];
-    // memcpy(bubble_arr, arr, sizeof(arr));   //复制一份数组
-    // Bubble(bubble_arr,16,&bubble_compare,&bubble_move);
-    // printf("比较次数为；%d,移动次数为；%d\n\n",bubble_compare,bubble_move);
+    // 冒泡
+    printf("冒泡排序\n");
+    int bubble_compare = 0;
+    int bubble_move = 0;
+    int bubble_arr[16];
+    memcpy(bubble_arr, arr, sizeof(arr)); // 复制一份数组
+    Bubble(bubble_arr, 16, &bubble_compare, &bubble_move);
+    printf("比较次数为；%d,移动次数为；%d\n\n", bubble_compare, bubble_move);
 
-    //直接插入排序
-    // printf("直接插入排序\n");
-    // int insert_compare=0;
-    // int insert_move=0;
-    // int inaert_arr[16];
-    // memcpy(inaert_arr,arr,sizeof(arr));
-    // Insert_Sort(insert_arr,16,&insert_compare,&insert_move);
-    // printf("比较次数为；%d,移动次数为；%d\n\n", insert_compare, insert_move);
+    // 直接插入排序
+    printf("直接插入排序\n");
+    int insert_compare = 0;
+    int insert_move = 0;
+    int insert_arr[16];
+    memcpy(insert_arr, arr, sizeof(arr));
+    Insert_Sort(insert_arr, 16, &insert_compare, &insert_move);
+    printf("比较次数为；%d,移动次数为；%d\n\n", insert_compare, insert_move);
 
     // 折半插入排序
-    // printf("折半插入排序\n");
-    // int b_insert_compare = 0;
-    // int b_insert_move = 0;
-    // int b_inaert_arr[16];
-    // memcpy(b_inaert_arr, arr, sizeof(arr));
-    // Binary_InsertSort(b_inaert_arr, 16, &b_insert_compare, &b_insert_move);
-    // printf("比较次数为；%d,移动次数为；%d\n\n", b_insert_compare, b_insert_move);
+    printf("折半插入排序\n");
+    int b_insert_compare = 0;
+    int b_insert_move = 0;
+    int b_inaert_arr[16];
+    memcpy(b_inaert_arr, arr, sizeof(arr));
+    Binary_InsertSort(b_inaert_arr, 16, &b_insert_compare, &b_insert_move);
+    printf("比较次数为；%d,移动次数为；%d\n\n", b_insert_compare, b_insert_move);
 
     // 双向冒泡排序
-    // printf("双向冒泡排序\n");
-    // int cocktail_compare = 0;
-    // int cocktail_move = 0;
-    // int cocktail_arr[16];
-    // memcpy(cocktail_arr, arr, sizeof(arr));
-    // CocktailSort(cocktail_arr, 16, &cocktail_compare, &cocktail_move);
-    // printf("比较次数为；%d,移动次数为；%d\n\n", cocktail_compare, cocktail_move);
+    printf("双向冒泡排序\n");
+    int cocktail_compare = 0;
+    int cocktail_move = 0;
+    int cocktail_arr[16];
+    memcpy(cocktail_arr, arr, sizeof(arr));
+    CocktailSort(cocktail_arr, 16, &cocktail_compare, &cocktail_move);
+    printf("比较次数为；%d,移动次数为；%d\n\n", cocktail_compare, cocktail_move);
 
     // 选择排序
-    // printf("选择排序\n");
-    // int select_compare = 0;
-    // int select_move = 0;
-    // int select_arr[16];
-    // memcpy(select_arr, arr, sizeof(arr));
-    // SelectSort(select_arr, 16, &select_compare, &select_move);
-    // printf("比较次数为；%d,移动次数为；%d\n\n",select_compare, select_move);
+    printf("选择排序\n");
+    int select_compare = 0;
+    int select_move = 0;
+    int select_arr[16];
+    memcpy(select_arr, arr, sizeof(arr));
+    SelectSort(select_arr, 16, &select_compare, &select_move);
+    printf("比较次数为；%d,移动次数为；%d\n\n", select_compare, select_move);
 
     // 快速排序
-    // printf("快速排序\n");
-    // int quick_compare = 0;
-    // int quick_move = 0;
-    // int quick_arr[16];
-    // memcpy(quick_arr, arr, sizeof(arr));
-    // QuickSort(quick_arr,0,16,&quick_compare, &quick_move,16);
-    // printf("比较次数为；%d,移动次数为；%d\n\n",quick_compare, quick_move);
+    printf("快速排序\n");
+    int quick_compare = 0;
+    int quick_move = 0;
+    int quick_arr[16];
+    memcpy(quick_arr, arr, sizeof(arr));
+    QuickSort(quick_arr, 0, 16, &quick_compare, &quick_move, 16);
+    printf("比较次数为；%d,移动次数为；%d\n\n", quick_compare, quick_move);
 
     // 二路归并排序
-    // printf("二路归并排序\n");
-    // int merge_compare = 0;
-    // int merge_move = 0;
-    // int merge_arr[16];
-    // memcpy(merge_arr, arr, sizeof(arr));
-    // MergeSort(merge_arr,0,16,16,&merge_compare,&merge_move);
-    // printf("比较次数为；%d,移动次数为；%d\n\n",merge_compare, merge_move);
+    printf("二路归并排序\n");
+    int merge_compare = 0;
+    int merge_move = 0;
+    int merge_arr[16];
+    memcpy(merge_arr, arr, sizeof(arr));
+    MergeSort(merge_arr, 0, 16, 16, &merge_compare, &merge_move);
+    printf("比较次数为；%d,移动次数为；%d\n\n", merge_compare, merge_move);
+
+    // 堆排序
+    printf("堆排序\n");
+    int heap_compare = 0;
+    int heap_move = 0;
+    int heap_arr[16];
+    memcpy(heap_arr, arr, sizeof(arr));
+    HeapSort(heap_arr,16, &heap_compare, &heap_move);
+    printf("比较次数为；%d,移动次数为；%d\n\n", heap_compare, heap_move);
 }
